@@ -1,10 +1,10 @@
-# Restful Booker API – Performance Testing with JMeter
+# Restful Booker API – Performance Testing Framework
 
 ## 1. Project Overview
 
-This project demonstrates API performance testing using Apache JMeter and the Restful Booker public demo API.
+This project demonstrates API performance testing using **Apache JMeter 5.6.3** and the Restful Booker public demo API.
 
-The objective is to build a reusable performance testing framework with parameterized test data, response assertions, concurrent virtual users, command-line execution, and HTML reporting.
+The objective is to build a reusable performance testing framework covering API testing, test data parameterization, response assertions, concurrent virtual users, command-line execution, and HTML performance reporting.
 
 **Target API:** https://restful-booker.herokuapp.com/
 
@@ -12,9 +12,10 @@ The objective is to build a reusable performance testing framework with paramete
 
 - Apache JMeter 5.6.3
 - REST API
+- HTTP Request Sampler
 - CSV Data Set Config
 - JSON Assertion
-- HTTP Request Sampler
+- Response Assertion
 - Constant Timer
 - JTL Results
 - HTML Dashboard
@@ -28,7 +29,7 @@ jmeter-performance-testing/
 ├── test-plans/
 │   └── RestfulBooker_Performance.jmx
 │
-├── data/
+├── test-data/
 │   └── booking_ids.csv
 │
 ├── results/
@@ -36,7 +37,8 @@ jmeter-performance-testing/
 │
 ├── reports/
 │   └── html-report/
-│       └── index.html
+│       ├── index.html
+│       └── supporting report files
 │
 └── README.md
 ```
@@ -45,73 +47,110 @@ jmeter-performance-testing/
 
 ### Scenario 1: GET Booking
 
-- Retrieve booking IDs from the CSV file.
+- Retrieve booking IDs dynamically from the CSV file.
 - Send GET requests to the booking endpoint.
-- Validate HTTP response status.
-- Verify the JSON response.
+- Validate HTTP response status codes.
+- Verify the JSON response structure.
 
 ### Scenario 2: GET Booking Details
 
-- Retrieve individual booking details.
-- Validate the response code.
-- Verify required JSON properties, including:
+- Retrieve individual booking details using booking IDs.
+- Validate HTTP response codes.
+- Verify required JSON properties:
   - firstname
 
 ## 5. Test Configuration
 
+The performance test was configured with the following parameters:
+
 | Configuration | Value |
 |---|---|
-| Virtual Users | 10 |
+| Virtual Users (Threads) | 10 |
 | Ramp-up Period | 10 seconds |
 | Loop Count | 5 |
-| HTTP Requests | 2 per iteration |
+| HTTP Request Samplers | 2 |
 | Constant Timer | 1000 ms |
 | Expected Total Samples | 100 |
 
+**Total Requests Calculation:**
+
+10 Virtual Users × 5 Iterations × 2 HTTP Requests = 100 Requests.
+
 ## 6. Test Data Management
 
-Booking IDs are maintained in `data/booking_ids.csv`.
+Booking IDs are maintained in `test-data/booking_ids.csv`.
 
-JMeter uses CSV Data Set Config to dynamically read booking IDs and pass them into HTTP request paths.
+JMeter uses **CSV Data Set Config** to read booking IDs dynamically and pass them into HTTP request paths.
 
-This avoids hardcoding booking IDs in the test plan.
+Example:
 
-## 7. Assertions
+```text
+/booking/${bookingid}
+```
+
+This approach avoids hardcoding booking IDs in the test plan and makes test data management easier.
+
+## 7. Assertions and Validations
 
 The test plan includes:
 
-- HTTP response code validation (200).
-- JSON response validation.
-- JSONPath assertions to verify required response properties.
+- HTTP Response Assertion to validate status code 200.
+- JSON Assertion to verify response properties.
+- JSONPath expressions to validate required fields.
+- Response validation for booking details.
 
-## 8. Running the Test
+These assertions help identify unexpected API responses during test execution.
 
-### GUI Mode
+## 8. Running the Performance Test
+
+### A. GUI Mode
 
 1. Open Apache JMeter.
 2. Load `test-plans/RestfulBooker_Performance.jmx`.
-3. Run the test using the Start button.
-4. Review results using View Results Tree.
+3. Verify the CSV Data Set Config file path.
+4. Configure the Thread Group if necessary.
+5. Click the Start button.
+6. Review results using View Results Tree.
 
-### Non-GUI Mode
+### B. Non-GUI Mode (Command Line)
 
-Execute the following command from the JMeter `bin` directory:
+Non-GUI execution is used to run performance tests without opening the JMeter interface.
+
+Open Command Prompt and navigate to the Apache JMeter `bin` directory.
+
+Execute the following command, replacing the project path if necessary:
 
 ```cmd
 jmeter.bat -n -t "D:\jmeter-performance-testing\test-plans\RestfulBooker_Performance.jmx" -l "D:\jmeter-performance-testing\results\results.jtl" -e -o "D:\jmeter-performance-testing\reports\html-report"
 ```
 
-Open the generated HTML report:
+**Command Options:**
 
-`reports/html-report/index.html`
+| Option | Description |
+|---|---|
+| `-n` | Runs JMeter in non-GUI mode |
+| `-t` | Specifies the JMeter test plan |
+| `-l` | Saves test results in JTL format |
+| `-e` | Generates the HTML dashboard |
+| `-o` | Specifies the HTML report output directory |
 
-Note: Ensure the results file and report output directory are cleared before generating a fresh report.
+**Note:** Ensure the results file can be overwritten and the HTML report output directory is empty or does not exist before executing a new test. Also ensure the CSV path in the test plan is valid on your machine.
+
+### C. Viewing the HTML Report
+
+After successful execution, open:
+
+```text
+reports/html-report/index.html
+```
+
+The HTML dashboard provides a detailed overview of the performance test execution.
 
 ## 9. Performance Test Results
 
-The following results were recorded during the test execution:
+The following results were recorded during the non-GUI execution:
 
-| Metric | Result |
+| Performance Metric | Recorded Result |
 |---|---:|
 | Total Samples | 100 |
 | Average Response Time | 486 ms |
@@ -122,33 +161,57 @@ The following results were recorded during the test execution:
 | Error Percentage | 0.00% |
 | Test Duration | 24 seconds |
 
-### Results Summary
+### Results Analysis
 
-The test completed successfully with 100 recorded samples and no failed requests.
+- A total of 100 HTTP requests were executed.
+- The test completed with a 0% error rate.
+- The average response time was 486 milliseconds.
+- The minimum response time was 220 milliseconds.
+- The maximum response time was 2605 milliseconds.
+- The observed throughput was approximately 4.2 requests per second.
 
-The average response time was 486 ms. The maximum recorded response time was 2605 ms.
+The test completed successfully without any reported failed samples.
 
-These results represent a small demonstration load test and should not be interpreted as a production capacity benchmark.
+These results represent a small demonstration load test and should not be considered a production capacity benchmark.
 
-## 10. Reports
+## 10. HTML Performance Report
 
-The HTML dashboard provides:
+The generated JMeter HTML dashboard provides:
 
 - Request statistics
-- Response time analysis
-- Throughput metrics
-- Error percentage
+- Average response time
+- Minimum and maximum response times
 - Response time percentiles
+- Throughput analysis
+- Error percentage
 - Performance graphs
 
-## 11. Disclaimer
+The generated report is available in:
 
-This project uses the Restful Booker public demo API for testing and learning purposes.
+`reports/html-report/`
 
-The test was executed with a limited load of 10 virtual users to demonstrate JMeter performance testing practices.
+Open `index.html` to view the dashboard.
+
+## 11. Best Practices Followed
+
+- Used a dedicated test plan structure.
+- Parameterized booking IDs using CSV Data Set Config.
+- Implemented HTTP and JSON assertions.
+- Used a Constant Timer to introduce delays between requests.
+- Kept the load limited to 10 virtual users.
+- Executed tests using JMeter non-GUI mode.
+- Generated JTL results and HTML performance reports.
+
+## 12. Disclaimer
+
+This project uses the Restful Booker public demo API for learning and testing purposes.
+
+A limited load of 10 virtual users was used to demonstrate performance testing practices without generating excessive traffic.
 
 ---
 
 **Author:** Sameer Sattar
 
 **Project:** QA Engineer Assignment – Part 3: Performance Testing
+
+**GitHub Repository:** https://github.com/sameersattar123/jmeter-performance-testing
