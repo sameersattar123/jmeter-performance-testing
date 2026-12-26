@@ -1,0 +1,50 @@
+{
+  "Get Booking IDs" : {
+    "transaction" : "Get Booking IDs",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 700.0,
+    "medianResTime" : 500.0,
+    "minResTime" : 446.0,
+    "maxResTime" : 2605.0,
+    "pct1ResTime" : 1214.3,
+    "pct2ResTime" : 1759.849999999999,
+    "pct3ResTime" : 2605.0,
+    "throughput" : 2.399577674329318,
+    "receivedKBytesPerSec" : 73.97115295208043,
+    "sentKBytesPerSec" : 0.4569508266545088
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 100,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 486.41999999999996,
+    "medianResTime" : 474.5,
+    "minResTime" : 220.0,
+    "maxResTime" : 2605.0,
+    "pct1ResTime" : 995.6000000000001,
+    "pct2ResTime" : 1215.6499999999996,
+    "pct3ResTime" : 2597.8299999999963,
+    "throughput" : 4.523658735185018,
+    "receivedKBytesPerSec" : 71.69226009058626,
+    "sentKBytesPerSec" : 0.8660774365556861
+  },
+  "Get Booking Details" : {
+    "transaction" : "Get Booking Details",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 272.8400000000001,
+    "medianResTime" : 257.0,
+    "minResTime" : 220.0,
+    "maxResTime" : 502.0,
+    "pct1ResTime" : 283.7,
+    "pct2ResTime" : 481.04999999999995,
+    "pct3ResTime" : 502.0,
+    "throughput" : 2.718277699249755,
+    "receivedKBytesPerSec" : 2.3644768674567795,
+    "sentKBytesPerSec" : 0.5232153657442645
+  }
+}
